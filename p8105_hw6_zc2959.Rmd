@@ -5,16 +5,36 @@ date: "2026-11-29"
 output: github_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+```{r setup}
+library(tidyverse)
 ```
+
 
 
 # Problem 1
 
+## Data cleaning
 
+```{r homicide_data}
+homicide_df =
+  read_csv("data/homicide-data.csv",
+           na = c("", "NA", "Unknown")) |>
+  mutate(
+    city_state = str_c(city, ", ", state),
+    resolved = as.numeric(disposition == "Closed by arrest"),
+    victim_age = as.numeric(victim_age)) |>
+  filter(
+    !(city_state %in% c("Dallas, TX", "Phoenix, AZ",
+                       "Kansas City, MO", "Tulsa, AL")),
+    victim_race %in% c("White", "Black")) |>
+  mutate(
+    victim_race = fct_relevel(victim_race, "White"),
+    victim_sex = fct_relevel(victim_sex, "Female")) |>
+  select(city_state, resolved, victim_age, victim_race, victim_sex) |>
+  drop_na()
+```
 
-
+I cleaned the homicide data by creating a city-state variable and a binary indicator for whether each homicide was resolved by arrest. I excluded Dallas, TX; Phoenix, AZ; Kansas City, MO; and Tulsa, AL, and restricted the analysis to White and Black victims. Victim age was converted to numeric, and observations with missing analysis variables were removed.
 
 
 
