@@ -201,9 +201,25 @@ weather_boot_models =
 I generated 5,000 bootstrap samples and fitted a linear regression model with maximum temperature as the response and minimum temperature and precipitation as predictors for each sample.
 
 
+## Bootstrap estimates
 
+```{r weather_boot_estimates}
+weather_boot_estimates =
+  weather_boot_models |>
+  select(.id, model_summary, coefficients) |>
+  unnest(model_summary) |>
+  select(.id, r_squared = r.squared, coefficients) |>
+  unnest(coefficients) |>
+  filter(term %in% c("tmin", "prcp")) |>
+  select(.id, r_squared, term, estimate) |>
+  pivot_wider(
+    names_from = term,
+    values_from = estimate) |>
+  mutate(
+    beta_ratio = tmin / prcp)
+```
 
-
+For each bootstrap model, I extracted the R-squared value using broom::glance() and the regression coefficients using broom::tidy(). I then calculated the ratio of the coefficient for minimum temperature to the coefficient for precipitation.
 
 
 
