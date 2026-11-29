@@ -37,9 +37,24 @@ homicide_df =
 I cleaned the homicide data by creating a city-state variable and a binary indicator for whether each homicide was resolved by arrest. I excluded Dallas, TX; Phoenix, AZ; Kansas City, MO; and Tulsa, AL, and restricted the analysis to White and Black victims. Victim age was converted to numeric, and observations with missing analysis variables were removed.
 
 
+## Logistic regression for Baltimore
 
+```{r baltimore_model}
+baltimore_df =
+  homicide_df |>
+  filter(city_state == "Baltimore, MD")
 
+fit_logistic =
+  baltimore_df |>
+  glm(resolved ~ victim_age + victim_race + victim_sex,
+      data = _, family = binomial())
 
+fit_logistic |>
+  broom::tidy() |>
+  knitr::kable(digits = 3)
+```
+
+I fitted a logistic regression model for Baltimore, MD, using homicide resolution as the outcome and victim age, race, and sex as predictors. White and Female were used as the reference categories for race and sex, respectively.
 
 
 
