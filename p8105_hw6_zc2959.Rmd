@@ -1,0 +1,31 @@
+---
+title: "p8105_hw6"
+author: "Zhenghong Chen zc2959"
+date: "2026-11-29"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Problem 1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
