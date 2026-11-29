@@ -7,6 +7,7 @@ output: github_document
 
 ```{r setup}
 library(tidyverse)
+library(p8105.datasets)
 ```
 
 
@@ -165,9 +166,21 @@ city_or_df |>
 The plot shows variation in the adjusted odds ratios across cities. In `r sum(city_or_df$OR < 1)` cities, the estimated odds of homicide resolution were lower for male victims than for female victims, after adjusting for age and race. The 95% confidence intervals were entirely below 1 in `r sum(city_or_df$ci_upper < 1)` cities and entirely above 1 in `r sum(city_or_df$ci_lower > 1)` cities. The widths of the confidence intervals also varied across cities, indicating differences in the precision of the estimates.
 
 
+# Problem 2
 
+## Data preparation
 
+```{r weather_data}
+data("weather_df")
 
+central_park_df =
+  weather_df |>
+  filter(name == "CentralPark_NY") |>
+  select(tmax, tmin, prcp) |>
+  drop_na()
+```
+
+I restricted the weather data to Central Park, selected maximum temperature, minimum temperature, and precipitation, and removed observations with missing values.
 
 
 
