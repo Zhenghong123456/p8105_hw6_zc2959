@@ -132,6 +132,43 @@ city_or_df =
 
 I fitted separate logistic regression models for each city using nested data frames and map functions. For each model, I extracted the adjusted odds ratio comparing male victims to female victims and calculated the corresponding 95% bootstrap confidence interval.
 
+## Visualization of adjusted odds ratios
+
+```{r city_or_plot, fig.width = 8, fig.height = 10}
+city_or_df =
+  city_or_df |>
+  mutate(city_state = fct_reorder(city_state, OR)) |>
+  arrange(OR)
+
+city_ci_df =
+  city_or_df |>
+  pivot_longer(
+    ci_lower:ci_upper,
+    names_to = "bound",
+    values_to = "ci")
+
+city_or_df |>
+  ggplot(aes(x = OR, y = city_state)) +
+  geom_line(aes(x = 1, group = 1), color = "grey70") +
+  geom_line(
+    data = city_ci_df,
+    aes(x = ci, group = city_state),
+    color = "grey40") +
+  geom_point() +
+  labs(
+    title = "Adjusted odds ratios for homicide resolution by city",
+    x = "Adjusted odds ratio (male vs. female)",
+    y = "City") +
+  theme_bw()
+```
+
+The plot shows variation in the adjusted odds ratios across cities. In `r sum(city_or_df$OR < 1)` cities, the estimated odds of homicide resolution were lower for male victims than for female victims, after adjusting for age and race. The 95% confidence intervals were entirely below 1 in `r sum(city_or_df$ci_upper < 1)` cities and entirely above 1 in `r sum(city_or_df$ci_lower > 1)` cities. The widths of the confidence intervals also varied across cities, indicating differences in the precision of the estimates.
+
+
+
+
+
+
 
 
 
