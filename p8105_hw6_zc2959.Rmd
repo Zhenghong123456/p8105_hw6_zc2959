@@ -57,6 +57,52 @@ fit_logistic |>
 I fitted a logistic regression model for Baltimore, MD, using homicide resolution as the outcome and victim age, race, and sex as predictors. White and Female were used as the reference categories for race and sex, respectively.
 
 
+```{r baltimore_or}
+baltimore_or =
+  fit_logistic |>
+  broom::tidy() |>
+  filter(term == "victim_sexMale") |>
+  mutate(OR = exp(estimate)) |>
+  select(term, OR)
+```
+
+```{r bootstrap_ci}
+bootstrap_ci = function(df) {
+
+  set.seed(1)
+
+  df |>
+    modelr::bootstrap(n = 1000) |>
+    mutate(
+      models = map(strap, \(df)
+        glm(resolved ~ victim_age + victim_race + victim_sex,
+            data = as_tibble(df), family = binomial())),
+      results = map(models, broom::tidy)) |>
+    select(-strap, -models) |>
+    unnest(results) |>
+    filter(term == "victim_sexMale", !is.na(estimate)) |>
+    group_by(term) |>
+    summarize(
+      ci_lower = exp(quantile(estimate, 0.025)),
+      ci_upper = exp(quantile(estimate, 0.975)),
+      n_boot = n()) |>
+    ungroup()
+}
+```
+
+```{r baltimore_results}
+baltimore_or =
+  baltimore_or |>
+  left_join(bootstrap_ci(baltimore_df), by = "term")
+
+baltimore_or |>
+  select(OR, ci_lower, ci_upper) |>
+  knitr::kable(digits = 3)
+```
+
+The adjusted odds ratio for solving homicides involving male victims compared to female victims was `r round(baltimore_or$OR, 3)`, with a 95% bootstrap confidence interval of (`r round(baltimore_or$ci_lower, 3)`, `r round(baltimore_or$ci_upper, 3)`), after adjusting for victim age and race.
+
+
 
 
 
