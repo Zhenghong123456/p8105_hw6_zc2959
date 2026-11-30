@@ -306,6 +306,35 @@ skimr::skim(birthweight_df)
 
 The birthweight dataset contains 4,342 observations and 20 variables. I converted baby sex, father's race, mother's race, and malformation status to factors with descriptive labels. No missing values were identified in the dataset.
 
+## Proposed regression model
+
+I used a hypothesis-based approach to select predictors that may be associated with birthweight. My model includes infant head circumference, length, sex, gestational age, maternal pre-pregnancy weight, pregnancy weight gain, smoking, maternal height, and maternal race.
+
+I excluded weight at delivery because it is the sum of pre-pregnancy weight and pregnancy weight gain. I also excluded the previous numbers of low-birthweight and small-for-gestational-age babies because both variables were constant in this dataset.
+
+```{r birthweight_model}
+birthweight_fit =
+  birthweight_df |>
+  lm(
+    bwt ~ bhead + blength + gaweeks + babysex +
+      ppwt + wtgain + smoken + mheight + mrace,
+    data = _)
+
+birthweight_fit |>
+  broom::tidy() |>
+  knitr::kable(digits = 3)
+```
+
+```{r birthweight_model_summary}
+birthweight_fit |>
+  broom::glance() |>
+  select(r.squared, adj.r.squared) |>
+  knitr::kable(digits = 3)
+```
+
+
+
+
 
 
 
