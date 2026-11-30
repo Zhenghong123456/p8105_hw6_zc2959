@@ -269,3 +269,44 @@ weather_boot_ci |>
 
 Using the 2.5th and 97.5th percentiles of the 5,000 bootstrap estimates, I obtained a 95% confidence interval of (`r quantile(weather_boot_estimates$r_squared, 0.025)`, `r quantile(weather_boot_estimates$r_squared, 0.975)`) for R-squared and (`r quantile(weather_boot_estimates$beta_ratio, 0.025)`, `r quantile(weather_boot_estimates$beta_ratio, 0.975)`) for the coefficient ratio.
 
+
+# Problem 3
+
+## Data cleaning
+
+```{r birthweight_data}
+birthweight_df =
+  read_csv("data/birthweight - birthweight.csv") |>
+  janitor::clean_names() |>
+  mutate(
+    babysex = factor(babysex),
+    frace = factor(frace),
+    mrace = factor(mrace),
+    malform = factor(malform),
+    babysex = fct_recode(babysex,
+                         "Male" = "1",
+                         "Female" = "2"),
+    frace = fct_recode(frace,
+                       "White" = "1",
+                       "Black" = "2",
+                       "Asian" = "3",
+                       "Puerto Rican" = "4",
+                       "Other" = "8"),
+    mrace = fct_recode(mrace,
+                       "White" = "1",
+                       "Black" = "2",
+                       "Asian" = "3",
+                       "Puerto Rican" = "4"),
+    malform = fct_recode(malform,
+                         "Absent" = "0",
+                         "Present" = "1"))
+
+skimr::skim(birthweight_df)
+```
+
+The birthweight dataset contains 4,342 observations and 20 variables. I converted baby sex, father's race, mother's race, and malformation status to factors with descriptive labels. No missing values were identified in the dataset.
+
+
+
+
+
