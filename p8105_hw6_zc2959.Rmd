@@ -248,7 +248,24 @@ weather_boot_estimates |>
 
 The bootstrap distribution of R-squared is centered around a median of `r median(weather_boot_estimates$r_squared)`. The distribution of the coefficient ratio has a median of `r median(weather_boot_estimates$beta_ratio)`. These distributions illustrate the sampling variability of the two estimates.
 
+## Bootstrap confidence intervals
 
+```{r weather_boot_ci}
+weather_boot_ci =
+  weather_boot_estimates |>
+  select(r_squared, beta_ratio) |>
+  pivot_longer(
+    r_squared:beta_ratio,
+    names_to = "parameter",
+    values_to = "estimate") |>
+  group_by(parameter) |>
+  summarize(
+    ci_lower = quantile(estimate, 0.025),
+    ci_upper = quantile(estimate, 0.975))
 
+weather_boot_ci |>
+  knitr::kable(digits = 3)
+```
 
+Using the 2.5th and 97.5th percentiles of the 5,000 bootstrap estimates, I obtained a 95% confidence interval of (`r quantile(weather_boot_estimates$r_squared, 0.025)`, `r quantile(weather_boot_estimates$r_squared, 0.975)`) for R-squared and (`r quantile(weather_boot_estimates$beta_ratio, 0.025)`, `r quantile(weather_boot_estimates$beta_ratio, 0.975)`) for the coefficient ratio.
 
