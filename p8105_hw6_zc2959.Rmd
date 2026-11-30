@@ -332,9 +332,23 @@ birthweight_fit |>
   knitr::kable(digits = 3)
 ```
 
+## Model diagnostics
 
+```{r birthweight_residuals}
+birthweight_df |>
+  modelr::add_predictions(birthweight_fit) |>
+  modelr::add_residuals(birthweight_fit) |>
+  ggplot(aes(x = pred, y = resid)) +
+  geom_point(alpha = .3, color = "grey40") +
+  geom_smooth(se = FALSE, color = "black") +
+  labs(
+    title = "Residuals against fitted birthweight",
+    x = "Fitted birthweight (grams)",
+    y = "Residuals (grams)") +
+  theme_bw()
+```
 
-
+Most residuals are centered around zero, although some observations have relatively large residuals. The residuals are more variable at lower fitted birthweights, suggesting that the constant variance assumption may not hold across the entire range of fitted values.
 
 
 
