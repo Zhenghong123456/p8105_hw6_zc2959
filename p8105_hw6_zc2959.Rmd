@@ -389,3 +389,58 @@ birthweight_cv =
 
 I used Monte Carlo cross validation with 100 random training and testing splits. All three models were fitted to the same training datasets, and prediction accuracy was evaluated on the corresponding testing datasets using RMSE.
 
+## Comparison of prediction errors
+
+```{r birthweight_cv_results}
+birthweight_cv_results =
+  birthweight_cv |>
+  select(starts_with("rmse")) |>
+  pivot_longer(
+    everything(),
+    names_to = "model",
+    values_to = "rmse",
+    names_prefix = "rmse_") |>
+  mutate(
+    model = fct_inorder(model),
+    model = fct_recode(model,
+                       "Proposed model" = "proposed",
+                       "Main effects" = "main_effects",
+                       "Interactions" = "interaction"))
+```
+
+```{r birthweight_cv_plot}
+birthweight_cv_results |>
+  ggplot(aes(x = model, y = rmse)) +
+  geom_violin(fill = "grey70") +
+  labs(
+    title = "Cross-validated prediction errors by model",
+    x = "Regression model",
+    y = "RMSE (grams)") +
+  theme_bw()
+```
+
+```{r birthweight_rmse_summary}
+birthweight_rmse_summary =
+  birthweight_cv_results |>
+  group_by(model) |>
+  summarize(
+    mean_rmse = mean(rmse),
+    median_rmse = median(rmse),
+    sd_rmse = sd(rmse)) |>
+  arrange(mean_rmse)
+
+birthweight_rmse_summary |>
+  knitr::kable(digits = 2)
+```
+
+The proposed model had a mean cross-validated RMSE of `r round(mean(birthweight_cv$rmse_proposed), 2)` grams, compared to `r round(mean(birthweight_cv$rmse_main_effects), 2)` grams for the main effects model and `r round(mean(birthweight_cv$rmse_interaction), 2)` grams for the interaction model.
+
+The proposed model performed best in terms of prediction accuracy, while the main effects model had the largest prediction errors. This suggests that including additional infant and maternal characteristics improves birthweight prediction.
+
+
+
+
+
+
+
+
